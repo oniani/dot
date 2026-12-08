@@ -3,6 +3,7 @@
 # License: MIT
 
 [tools]
+fzf = "latest"
 go = "1.26.1"
 lua = "5.4.8"
 node = "25.8.2"
@@ -12,4 +13,3 @@ uv = "0.11.2"
 
 [settings]
 node = { gpg_verify = false }
-python = { default_packages_file = "~/.config/mise/requirements.txt" }
