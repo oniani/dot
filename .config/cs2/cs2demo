@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Author: David Oniani <onianidavid@gmail.com>
+# Description: Copy and decompress FACEIT/CS2 demo files into the CS2 directory
+# License: MIT
+
+set -euo pipefail
+
+WIN_DOWNLOADS="$(powershell.exe -NoProfile -Command '(Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders")."{374DE290-123F-4565-9164-39C4925E467B}"' 2>/dev/null | tr -d '\r')"
+DOWNLOADS="$(wslpath -u "${WIN_DOWNLOADS:-C:\\Users\\$USER\\Downloads}")"
+CSGO="/mnt/c/Program Files (x86)/Steam/steamapps/common/Counter-Strike Global Offensive/game/csgo"
+
+if [[ $# -lt 1 || $# -gt 2 ]]; then
+    echo "Usage: getdemo <filename> [newfilename]" >&2
+    exit 1
+fi
+
+src="$1"
+[[ -f "$src" ]] || src="$DOWNLOADS/$1"
+
+if [[ ! -f "$src" ]]; then
+    echo "Error: file not found: $1 (checked current dir and $DOWNLOADS)" >&2
+    exit 1
+fi
+
+out_name="${2:-demo.dem}"
+[[ "$out_name" == *.dem ]] || out_name="${out_name}.dem"
+dest="$CSGO/$out_name"
+
+if [[ "$src" == *.gz ]]; then
+    gunzip -c -- "$src" > "$dest"
+    echo "Decompressed $src -> $dest"
+else
+    cp -- "$src" "$dest"
+    echo "Copied $src -> $dest"
+fi
+
+echo "In CS2 console, run: exec demo; playdemo ${out_name%.dem}"
