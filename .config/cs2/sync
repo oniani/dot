@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Author: David Oniani <onianidavid@gmail.com>
+# Description: Sync Counter-Strike 2 configuration files to the CS2 cfg directory
+# License: MIT
+
+set -euo pipefail
+
+DEST="/mnt/c/Program Files (x86)/Steam/steamapps/common/Counter-Strike Global Offensive/game/csgo/cfg"
+FILES=("autoexec.cfg" "demo.cfg" "practice.cfg")
+
+if [[ ! -d "$DEST" ]]; then
+  echo "Error: CS2 cfg directory not found at: $DEST" >&2
+  exit 1
+fi
+
+for file in "${FILES[@]}"; do
+  if [[ ! -f "$file" ]]; then
+    echo "Error: Missing '$file' in current directory ($(pwd))." >&2
+    exit 1
+  fi
+done
+
+cp -v "${FILES[@]}" "$DEST/"
+echo "All CS2 configs synced successfully!"
